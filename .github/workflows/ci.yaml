@@ -127,8 +127,10 @@ jobs:
       uses: bytecodealliance/actions/wasmtime/setup@v1
       with:
         version: "v51.0.0"
-    - name: Integration test
+    - name: Integration test (WASM)
       run: ./integration-tests/hello-wasm/run.sh
+    - name: Integration test (Spring Boot)
+      run: ./integration-tests/spring-boot/run.sh
 
   deploy:
     needs: [test, integration]
