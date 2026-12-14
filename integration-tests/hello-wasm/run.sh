@@ -1,39 +1,29 @@
 #!/bin/sh
-# Compiles the Java program with rontolisp's experimental Java front end and runs the
-# resulting WASM module with wasmtime. tiny-json is read from this checkout, so the test
-# fails when the library stops fitting that front end.
+# Compiles the tiny-json consumer to WebAssembly with rontolisp's Maven plugin and runs
+# the module with wasmtime. tiny-json is installed from this checkout and read from its
+# sources jar, so the test fails when the library stops fitting rontolisp's Java front
+# end.
 set -eu
 
 DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ROOT=$(CDPATH= cd -- "$DIR/../.." && pwd)
 OUTPUT="$DIR/target/main.wasm"
 
-if [ -z "${RONTOLISP_JAR:-}" ] && ! command -v rontolisp >/dev/null 2>&1; then
-	# CI checks rontolisp out at ./rontolisp; a local checkout is a sibling.
-	for candidate in "$ROOT"/rontolisp/target/rontolisp-*-exec.jar "$ROOT"/../rontolisp/target/rontolisp-*-exec.jar; do
-		if [ -f "$candidate" ]; then
-			RONTOLISP_JAR=$candidate
-			break
-		fi
-	done
-fi
-
-if [ -n "${RONTOLISP_JAR:-}" ]; then
-	run_rontolisp() { java -jar "$RONTOLISP_JAR" "$@"; }
-elif command -v rontolisp >/dev/null 2>&1; then
-	run_rontolisp() { rontolisp "$@"; }
-else
-	echo "rontolisp not found: set RONTOLISP_JAR or put rontolisp on PATH" >&2
-	exit 1
-fi
-
 if ! command -v wasmtime >/dev/null 2>&1; then
 	echo "wasmtime not found: install it from https://wasmtime.dev" >&2
 	exit 1
 fi
 
-mkdir -p "$DIR/target"
-run_rontolisp "$DIR/src/main/java/com/example/Main.java" --java-source-path "$ROOT/src/main/java" -o "$OUTPUT"
+# The version the dependency below names, so this checkout is what gets compiled.
+VERSION=$(awk -F'[<>]' '
+	/<artifactId>tiny-json<\/artifactId>/ { found = 1 }
+	found && /<version>/ { print $3; exit }
+' "$ROOT/pom.xml")
+
+# The plugin resolves a library's sources jar from the local repository.
+"$ROOT/mvnw" -q -f "$ROOT/pom.xml" -Dmaven.test.skip=true -Dmaven.javadoc.skip=true install
+
+"$ROOT/mvnw" -q -f "$DIR/pom.xml" -Dtiny-json.version="$VERSION" rontolisp:wasm
 
 RESPONSE=$(echo '{"body":"WASM"}' | wasmtime "$OUTPUT")
 EXPECTED='{

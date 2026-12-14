@@ -76,9 +76,8 @@ jobs:
       run: ./mvnw -V --no-transfer-progress clean verify
 
   # tiny-json must stay inside the subset of Java that rontolisp's experimental Java
-  # front end compiles, and the compiled module must run without a JDK. rontolisp is
-  # built from its source rather than taken from a release: its Java front end is
-  # newer than the published snapshot binary.
+  # front end compiles, and the compiled module must run without a JDK. The rontolisp
+  # Maven plugin is the published SNAPSHOT from Maven Central's snapshot repository.
   integration:
     needs: [test]
     runs-on: ubuntu-latest
@@ -87,11 +86,6 @@ jobs:
       contents: read
     steps:
     - uses: actions/checkout@v7
-    - name: Check out rontolisp
-      uses: actions/checkout@v7
-      with:
-        repository: making/rontolisp
-        path: rontolisp
     - name: Set up JDK 25
       uses: actions/setup-java@v6
       with:
@@ -129,9 +123,6 @@ jobs:
         </settings>
         EOF
         echo "MVNW_REPOURL=${KAGAMI_URL%/}/artifacts/central" >> "$GITHUB_ENV"
-    - name: Build rontolisp
-      run: ./mvnw -V --no-transfer-progress -DskipTests package
-      working-directory: rontolisp
     - name: Install wasmtime
       uses: bytecodealliance/actions/wasmtime/setup@v1
       with:
