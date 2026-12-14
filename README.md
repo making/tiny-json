@@ -75,6 +75,29 @@ seen: a `Map<String, Integer>` is read with the numbers as the plain Java values
 (`Integer`, `Long`, `BigInteger` or `Double` by size). A `Double` or a `Float` that is
 not finite is refused, since JSON has no NaN or Infinity.
 
+## Yavi
+
+`am.ik.json.yavi.TinyJsonReader` and `TinyJsonWriter` let a
+[yavi](https://github.com/making/yavi) validator read a `JsonNode` and write a tree as
+one. They need `yavi`, an optional dependency that the application adds itself:
+
+```xml
+<dependency>
+	<groupId>am.ik.yavi</groupId>
+	<artifactId>yavi</artifactId>
+	<version>0.18.3</version>
+</dependency>
+```
+
+```java
+ValueValidator<JsonNode, BigDecimal> price = Yavi._bigDecimal()
+	.readingWith(TinyJsonReader.INSTANCE);
+price.validate(Json.parse("0.10"));
+
+JsonNode node = TinyJsonWriter.INSTANCE.write(employeeValidator.toMap(employee));
+Json.stringify(node);
+```
+
 ## Requirements
 
 * Java 21.0.8+ or 22+ (NullAway's JSpecify mode reads type annotations)
@@ -87,7 +110,8 @@ not finite is refused, since JSON has no NaN or Infinity.
 
 `integration-tests/hello-wasm` compiles a consumer to WebAssembly; see its README.
 `integration-tests/spring-boot` runs a Spring Boot application with tiny-json instead of
-Jackson; see its README.
+Jackson; see its README. `integration-tests/spring-boot-yavi` validates JSON with yavi
+through tiny-json in a Spring Boot application; see its README.
 
 ## License
 

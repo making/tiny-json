@@ -131,6 +131,8 @@ jobs:
       run: ./integration-tests/hello-wasm/run.sh
     - name: Integration test (Spring Boot)
       run: ./integration-tests/spring-boot/run.sh
+    - name: Integration test (Spring Boot + Yavi)
+      run: ./integration-tests/spring-boot-yavi/run.sh
 
   deploy:
     needs: [test, integration]

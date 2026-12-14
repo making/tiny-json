@@ -16,6 +16,7 @@
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<spring-boot.version>4.2.0</spring-boot.version>
 		<archunit.version>1.5.1</archunit.version>
+		<yavi.version>0.18.3</yavi.version>
 		<!-- Publish target. The publish-via-kagami profile overrides these when
 		     KAGAMI_URL is set, so CI publishes through Kagami and waits for the
 		     actual publish there. -->
@@ -75,6 +76,13 @@
 			<artifactId>archunit-junit5</artifactId>
 			<version>${archunit.version}</version>
 			<scope>test</scope>
+		</dependency>
+		<!-- Only for am.ik.json.yavi: a consumer of that package adds yavi itself. -->
+		<dependency>
+			<groupId>am.ik.yavi</groupId>
+			<artifactId>yavi</artifactId>
+			<version>${yavi.version}</version>
+			<optional>true</optional>
 		</dependency>
 	</dependencies>
 
