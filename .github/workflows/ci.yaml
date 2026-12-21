@@ -124,7 +124,7 @@ jobs:
         EOF
         echo "MVNW_REPOURL=${KAGAMI_URL%/}/artifacts/central" >> "$GITHUB_ENV"
     - name: Cache the Maven wrapper distribution
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: ~/.m2/wrapper
         key: maven-wrapper-${{ runner.os }}-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
